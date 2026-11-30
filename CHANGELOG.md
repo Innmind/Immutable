@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `SideEffect::__invoke()`
+
 ## 6.6.0 - 2026-11-22
 
 ### Changed
