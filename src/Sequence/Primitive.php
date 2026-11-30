@@ -675,8 +675,12 @@ final class Primitive implements Implementation
 
         /** @psalm-suppress ImpureMethodCall */
         while ($values->valid()) {
-            /** @psalm-suppress ImpureMethodCall */
-            $aggregated[] = $values->current();
+            /**
+             * @psalm-suppress ImpureMethodCall
+             * @var T
+             */
+            $value = $values->current();
+            $aggregated[] = $value;
             /** @psalm-suppress ImpureMethodCall */
             $values->next();
         }

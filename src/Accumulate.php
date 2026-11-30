@@ -135,6 +135,7 @@ final class Accumulate implements \Iterator
         /**
          * @psalm-suppress ImpurePropertyAssignment
          * @psalm-suppress InaccessibleProperty
+         * @psalm-suppress ImpureFunctionCall
          */
         $previousCursor = \array_pop($this->cursors);
 
@@ -170,11 +171,15 @@ final class Accumulate implements \Iterator
         /** @psalm-suppress ImpureMethodCall */
         if ($this->reachedCacheEnd() && $this->generator->valid()) {
             /**
+             * @psalm-suppress ImpureMethodCall
+             * @var S
+             */
+            $value = $this->generator->current();
+            /**
              * @psalm-suppress InaccessibleProperty
              * @psalm-suppress ImpurePropertyAssignment
-             * @psalm-suppress ImpureMethodCall
              */
-            $this->values[] = $this->generator->current();
+            $this->values[] = $value;
         }
     }
 }
