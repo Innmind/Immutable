@@ -51,7 +51,9 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
-                    yield $iterator->current();
+                    /** @var T */
+                    $value = $iterator->current();
+                    yield $value;
                     $iterator->next();
                 }
 
@@ -103,6 +105,7 @@ final class Lazy implements Implementation
             $iterator = $values($register);
 
             while ($iterator->valid()) {
+                /** @var T */
                 $value = $iterator->current();
 
                 if ($index === $iteration) {
@@ -150,6 +153,7 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
+                    /** @var T */
                     $value = $iterator->current();
 
                     if (!\in_array($value, $uniques, true)) {
@@ -179,6 +183,7 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
+                    /** @var T */
                     $value = $iterator->current();
                     $iterator->next();
 
@@ -494,7 +499,9 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
-                    yield $iterator->current();
+                    /** @var T */
+                    $value = $iterator->current();
+                    yield $value;
                     --$size;
                     $iterator->next();
                 }
@@ -557,7 +564,9 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
-                    yield $iterator->current();
+                    /** @var T */
+                    $value = $iterator->current();
+                    yield $value;
                     ++$taken;
 
                     if ($taken >= $size) {
@@ -585,12 +594,14 @@ final class Lazy implements Implementation
 
         return new self(
             static function(RegisterCleanup $register) use ($values, $size): \Generator {
+                /** @var \SplQueue<T> */
                 $buffer = new \SplQueue;
                 $buffer->setIteratorMode(\SplQueue::IT_MODE_FIFO);
                 $iterator = $values($register);
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
+                    /** @psalm-suppress PossiblyNullArgument */
                     $buffer->enqueue($iterator->current());
 
                     if ($buffer->count() > $size) {
@@ -623,7 +634,9 @@ final class Lazy implements Implementation
                 $self->rewind();
 
                 while ($self->valid()) {
-                    yield $self->current();
+                    /** @var T */
+                    $value = $self->current();
+                    yield $value;
                     $self->next();
                 }
 
@@ -632,7 +645,9 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
-                    yield $iterator->current();
+                    /** @var T */
+                    $value = $iterator->current();
+                    yield $value;
                     $iterator->next();
                 }
             },
@@ -656,7 +671,9 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
-                    yield $iterator->current();
+                    /** @var T */
+                    $value = $iterator->current();
+                    yield $value;
                     $iterator->next();
                 }
 
@@ -664,7 +681,9 @@ final class Lazy implements Implementation
                 $self->rewind();
 
                 while ($self->valid()) {
-                    yield $self->current();
+                    /** @var T */
+                    $value = $self->current();
+                    yield $value;
                     $self->next();
                 }
             },
@@ -705,7 +724,9 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
-                    $loaded[] = $iterator->current();
+                    /** @var T */
+                    $value = $iterator->current();
+                    $loaded[] = $value;
                     $iterator->next();
                 }
 
@@ -820,7 +841,9 @@ final class Lazy implements Implementation
                 $iterator->rewind();
 
                 while ($iterator->valid()) {
-                    \array_unshift($reversed, $iterator->current());
+                    /** @var T */
+                    $value = $iterator->current();
+                    \array_unshift($reversed, $value);
                     $iterator->next();
                 }
 
@@ -1032,7 +1055,9 @@ final class Lazy implements Implementation
             $values->rewind();
 
             while ($values->valid()) {
-                yield $values->current();
+                /** @var T */
+                $value = $values->current();
+                yield $value;
                 $values->next();
             }
         });
@@ -1084,8 +1109,12 @@ final class Lazy implements Implementation
                  * @psalm-suppress PossiblyNullArgument
                  */
                 if (!$condition($generator->current())) {
-                    /** @psalm-suppress ImpureMethodCall */
-                    yield $generator->current();
+                    /**
+                     * @psalm-suppress ImpureMethodCall
+                     * @var T
+                     */
+                    $value = $generator->current();
+                    yield $value;
                     /** @psalm-suppress ImpureMethodCall */
                     $generator->next();
 
@@ -1098,8 +1127,12 @@ final class Lazy implements Implementation
 
             /** @psalm-suppress ImpureMethodCall */
             while ($generator->valid()) {
-                /** @psalm-suppress ImpureMethodCall */
-                yield $generator->current();
+                /**
+                 * @psalm-suppress ImpureMethodCall
+                 * @var T
+                 */
+                $value = $generator->current();
+                yield $value;
                 /** @psalm-suppress ImpureMethodCall */
                 $generator->next();
             }
@@ -1180,6 +1213,7 @@ final class Lazy implements Implementation
         }
 
         $iterator = $sequence->iterator();
+        /** @psalm-suppress ImpureMethodCall */
         $registerCleanup(static fn() => $iterator->cleanup());
 
         return $iterator;

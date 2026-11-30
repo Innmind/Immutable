@@ -41,7 +41,10 @@ final class Aggregate
             return;
         }
 
-        /** @psalm-suppress ImpureMethodCall */
+        /**
+         * @psalm-suppress ImpureMethodCall
+         * @var T
+         */
         $n2 = $this->values->current();
         /** @psalm-suppress ImpureMethodCall */
         $this->values->next();
@@ -53,7 +56,10 @@ final class Aggregate
             return;
         }
 
-        /** @psalm-suppress ImpureMethodCall */
+        /**
+         * @psalm-suppress ImpureMethodCall
+         * @var T
+         */
         $n1 = $this->values->current();
 
         /** @psalm-suppress ImpureMethodCall */
@@ -94,7 +100,10 @@ final class Aggregate
                 break;
             }
 
-            /** @psalm-suppress ImpureMethodCall */
+            /**
+             * @psalm-suppress ImpureMethodCall
+             * @var T
+             */
             $n1 = $this->values->current();
         }
 
@@ -117,7 +126,10 @@ final class Aggregate
             return $void;
         }
 
-        /** @psalm-suppress ImpureMethodCall */
+        /**
+         * @psalm-suppress ImpureMethodCall
+         * @var W
+         */
         $n2 = $values->current();
         /** @psalm-suppress ImpureMethodCall */
         $values->next();
@@ -127,7 +139,10 @@ final class Aggregate
             return $n2;
         }
 
-        /** @psalm-suppress ImpureMethodCall */
+        /**
+         * @psalm-suppress ImpureMethodCall
+         * @var W
+         */
         $n1 = $values->current();
 
         /** @psalm-suppress ImpureMethodCall */
@@ -144,7 +159,10 @@ final class Aggregate
                 break;
             }
 
-            /** @psalm-suppress ImpureMethodCall */
+            /**
+             * @psalm-suppress ImpureMethodCall
+             * @var W
+             */
             $n1 = $values->current();
         }
 
