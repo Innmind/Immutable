@@ -33,7 +33,7 @@
         }
     },
     "require-dev": {
-        "innmind/static-analysis": "~2.0",
+        "innmind/static-analysis": "~2.1",
         "innmind/black-box": "~7.0",
         "innmind/coding-standard": "~2.0"
     },
