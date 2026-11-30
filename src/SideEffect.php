@@ -13,6 +13,11 @@ enum SideEffect
 {
     case identity;
 
+    public function __invoke(): self
+    {
+        return $this;
+    }
+
     /**
      * @psalm-pure
      */
