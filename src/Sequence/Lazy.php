@@ -23,8 +23,8 @@ use Innmind\Immutable\{
  */
 final class Lazy implements Implementation
 {
-    /** @var \Closure(RegisterCleanup): \Generator<int<0, max>, T> */
-    private \Closure $values;
+    /** @var callable(RegisterCleanup): \Generator<int<0, max>, T> */
+    private $values;
 
     /**
      * @param callable(RegisterCleanup): \Generator<T> $generator
@@ -32,7 +32,7 @@ final class Lazy implements Implementation
     public function __construct(callable $generator)
     {
         /** @var \Closure(RegisterCleanup): \Generator<int<0, max>, T> */
-        $this->values = \Closure::fromCallable($generator);
+        $this->values = $generator;
     }
 
     /**
@@ -43,23 +43,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function __invoke($element): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $element): \Generator {
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    yield $value;
-                    $iterator->next();
-                }
-
-                yield $element;
-            },
-        );
+        return new self(new Lazy\Add($this->values, $element));
     }
 
     #[\Override]
@@ -88,7 +72,10 @@ final class Lazy implements Implementation
         // will be stopped being iterated over so we can't have a way to notify
         // the generator to cleanup its ressources, so we pass an empty function
         // that does nothing
-        return Iterator::lazy($this->values, RegisterCleanup::noop());
+        return Iterator::lazy(
+            \Closure::fromCallable($this->values),
+            RegisterCleanup::noop(),
+        );
     }
 
     /**
@@ -143,29 +130,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function distinct(): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values): \Generator {
-                /** @var list<T> */
-                $uniques = [];
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-
-                    if (!\in_array($value, $uniques, true)) {
-                        $uniques[] = $value;
-
-                        yield $value;
-                    }
-
-                    $iterator->next();
-                }
-            },
-        );
+        return new self(new Lazy\Distinct($this->values));
     }
 
     /**
@@ -174,29 +139,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function drop(int $size): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $size): \Generator {
-                $dropped = 0;
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    $iterator->next();
-
-                    if ($dropped < $size) {
-                        ++$dropped;
-
-                        continue;
-                    }
-
-                    yield $value;
-                }
-            },
-        );
+        return new self(new Lazy\Drop($this->values, $size));
     }
 
     /**
@@ -207,27 +150,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function dropEnd(int $size): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $size): \Generator {
-                $buffer = new \SplQueue;
-                $buffer->setIteratorMode(\SplQueue::IT_MODE_FIFO);
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    $value = $iterator->current();
-                    $iterator->next();
-
-                    $buffer->enqueue($value);
-
-                    if ($buffer->count() > $size) {
-                        yield $buffer->dequeue();
-                    }
-                }
-            },
-        );
+        return new self(new Lazy\DropEnd($this->values, $size));
     }
 
     /**
@@ -247,25 +170,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function filter(callable $predicate): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $predicate): \Generator {
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-
-                    if ($predicate($value)) {
-                        yield $value;
-                    }
-
-                    $iterator->next();
-                }
-            },
-        );
+        return new self(new Lazy\Filter($this->values, $predicate));
     }
 
     /**
@@ -387,21 +292,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function indices(): Implementation
     {
-        $values = $this->values;
-
-        /** @var Implementation<int<0, max>> */
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values): \Generator {
-                $index = 0;
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    yield $index++;
-                    $iterator->next();
-                }
-            },
-        );
+        return new self(new Lazy\Indices($this->values));
     }
 
     /**
@@ -414,20 +305,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function map(callable $function): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $function): \Generator {
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @psalm-suppress PossiblyNullArgument */
-                    yield $function($iterator->current());
-                    $iterator->next();
-                }
-            },
-        );
+        return new self(new Lazy\Map($this->values, $function));
     }
 
     /**
@@ -440,30 +318,10 @@ final class Lazy implements Implementation
     #[\Override]
     public function flatMap(callable $map): self
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $map): \Generator {
-                $outer = $values($registerCleanup);
-                $outer->rewind();
-
-                while ($outer->valid()) {
-                    /** @psalm-suppress PossiblyNullArgument */
-                    $inner = self::open(
-                        $map($outer->current()),
-                        $registerCleanup->push(),
-                    );
-                    $inner->rewind();
-
-                    while ($inner->valid()) {
-                        yield $inner->current();
-                        $inner->next();
-                    }
-
-                    $outer->next();
-                }
-            },
-        );
+        return new self(new Lazy\FlatMap(
+            $this->values,
+            static fn($value) => /** @var T $value */ self::open($map($value)),
+        ));
     }
 
     /**
@@ -491,27 +349,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function pad(int $size, $element): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $size, $element): \Generator {
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    yield $value;
-                    --$size;
-                    $iterator->next();
-                }
-
-                while ($size > 0) {
-                    yield $element;
-                    --$size;
-                }
-            },
-        );
+        return new self(new Lazy\Pad($this->values, $size, $element));
     }
 
     /**
@@ -544,42 +382,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function take(int $size): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $register) use ($values, $size): \Generator {
-                if ($size === 0) {
-                    return;
-                }
-
-                $taken = 0;
-                // We intercept the registering of the cleanup function here
-                // because this generator can be stopped when we reach the number
-                // of elements to take so we have to cleanup here. In this case
-                // the parent sequence may not need to cleanup as it could
-                // iterate over the whole generator but this inner one still
-                // needs to free resources correctly
-                $middleware = $register->push();
-                $iterator = $values($middleware);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    yield $value;
-                    ++$taken;
-
-                    if ($taken >= $size) {
-                        $middleware->cleanup();
-                        $register->pop();
-
-                        return;
-                    }
-
-                    $iterator->next();
-                }
-            },
-        );
+        return new self(new Lazy\Take($this->values, $size));
     }
 
     /**
@@ -590,32 +393,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function takeEnd(int $size): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $register) use ($values, $size): \Generator {
-                /** @var \SplQueue<T> */
-                $buffer = new \SplQueue;
-                $buffer->setIteratorMode(\SplQueue::IT_MODE_FIFO);
-                $iterator = $values($register);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @psalm-suppress PossiblyNullArgument */
-                    $buffer->enqueue($iterator->current());
-
-                    if ($buffer->count() > $size) {
-                        $buffer->dequeue();
-                    }
-
-                    $iterator->next();
-                }
-
-                foreach ($buffer as $value) {
-                    yield $value;
-                }
-            },
-        );
+        return new self(new Lazy\TakeEnd($this->values, $size));
     }
 
     /**
@@ -626,32 +404,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function append(Implementation $sequence): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $sequence): \Generator {
-                $self = $values($registerCleanup);
-                $self->rewind();
-
-                while ($self->valid()) {
-                    /** @var T */
-                    $value = $self->current();
-                    yield $value;
-                    $self->next();
-                }
-
-                /** @var \Iterator<int, T> */
-                $iterator = self::open($sequence, $registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    yield $value;
-                    $iterator->next();
-                }
-            },
-        );
+        return new self(new Lazy\Append($this->values, self::open($sequence)));
     }
 
     /**
@@ -662,32 +415,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function prepend(Implementation $sequence): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $sequence): \Generator {
-                /** @var \Iterator<int, T> */
-                $iterator = self::open($sequence, $registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    yield $value;
-                    $iterator->next();
-                }
-
-                $self = $values($registerCleanup);
-                $self->rewind();
-
-                while ($self->valid()) {
-                    /** @var T */
-                    $value = $self->current();
-                    yield $value;
-                    $self->next();
-                }
-            },
-        );
+        return new self(new Lazy\Prepend($this->values, self::open($sequence)));
     }
 
     /**
@@ -712,31 +440,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function sort(callable $function): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function() use ($values, $function): \Generator {
-                $loaded = [];
-
-                // bypass the registering of cleanup function as we iterate over
-                // the whole generator
-                $iterator = $values(RegisterCleanup::noop());
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    $loaded[] = $value;
-                    $iterator->next();
-                }
-
-                \usort($loaded, $function);
-
-                foreach ($loaded as $value) {
-                    yield $value;
-                }
-            },
-        );
+        return new self(new Lazy\Sort($this->values, $function));
     }
 
     /**
@@ -829,29 +533,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function reverse(): Implementation
     {
-        $values = $this->values;
-
-        return new self(
-            static function() use ($values): \Generator {
-                $reversed = [];
-
-                // bypass the registering of cleanup function as we iterate over
-                // the whole generator
-                $iterator = $values(RegisterCleanup::noop());
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    \array_unshift($reversed, $value);
-                    $iterator->next();
-                }
-
-                foreach ($reversed as $value) {
-                    yield $value;
-                }
-            },
-        );
+        return new self(new Lazy\Reverse($this->values));
     }
 
     #[\Override]
@@ -925,35 +607,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function zip(Implementation $sequence): Implementation
     {
-        $values = $this->values;
-
-        /** @var Implementation<array{T, S}> */
-        return new self(
-            static function(RegisterCleanup $register) use ($values, $sequence) {
-                $otherRegister = $register->push();
-                $self = $values($register);
-                $other = self::open($sequence, $otherRegister);
-                $self->rewind();
-                $other->rewind();
-
-                while ($self->valid()) {
-                    $value = $self->current();
-
-                    if (!$other->valid()) {
-                        $register->pop();
-                        $register->cleanup();
-
-                        return;
-                    }
-
-                    yield [$value, $other->current()];
-                    $self->next();
-                    $other->next();
-                }
-
-                $otherRegister->cleanup();
-            },
-        );
+        return new self(new Lazy\Zip($this->values, self::open($sequence)));
     }
 
     /**
@@ -966,40 +620,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function union(Implementation $sequence): Implementation
     {
-        $values = $this->values;
-
-        /** @var Implementation<Left<T>|Right<S>|Both<T, S>> */
-        return new self(
-            static function(RegisterCleanup $register) use ($values, $sequence) {
-                $otherRegister = $register->push();
-                $self = $values($register);
-                $other = self::open($sequence, $otherRegister);
-                $self->rewind();
-                $other->rewind();
-
-                while ($self->valid()) {
-                    $value = $self->current();
-
-                    if (!$other->valid()) {
-                        $register->pop();
-
-                        yield Left::of($value);
-                        $self->next();
-
-                        continue;
-                    }
-
-                    yield Both::of($value, $other->current());
-                    $self->next();
-                    $other->next();
-                }
-
-                while ($other->valid()) {
-                    yield Right::of($other->current());
-                    $other->next();
-                }
-            },
-        );
+        return new self(new Lazy\Union($this->values, self::open($sequence)));
     }
 
     /**
@@ -1012,24 +633,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function safeguard($carry, callable $assert): self
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $registerCleanup) use ($values, $carry, $assert): \Generator {
-                $iterator = $values($registerCleanup);
-                $iterator->rewind();
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-                    $carry = $assert($carry, $value);
-
-                    yield $value;
-
-                    $iterator->next();
-                }
-            },
-        );
+        return new self(new Lazy\Safeguard($this->values, $carry, $assert));
     }
 
     /**
@@ -1042,25 +646,14 @@ final class Lazy implements Implementation
     #[\Override]
     public function aggregate(callable $map): self
     {
-        $values = $this->values;
-
-        return new self(static function(RegisterCleanup $registerCleanup) use ($values, $map) {
-            $noop = RegisterCleanup::noop();
-            $aggregate = new Aggregate($values($noop));
-            /** @psalm-suppress MixedArgument */
-            $values = $aggregate(static fn($a, $b) => self::open(
-                $map($a, $b),
-                $registerCleanup,
-            ));
-            $values->rewind();
-
-            while ($values->valid()) {
-                /** @var T */
-                $value = $values->current();
-                yield $value;
-                $values->next();
-            }
-        });
+        return new self(new Lazy\Aggregate(
+            $this->values,
+            static fn($a, $b) => /**
+                 * @var T|A $a
+                 * @var T $b
+                 */
+                self::open($map($a, $b)),
+        ));
     }
 
     /**
@@ -1093,50 +686,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function dropWhile(callable $condition): self
     {
-        $values = $this->values;
-
-        /** @psalm-suppress ImpureFunctionCall */
-        return new self(static function(RegisterCleanup $registerCleanup) use ($values, $condition) {
-            /** @psalm-suppress ImpureFunctionCall */
-            $generator = $values($registerCleanup);
-            $generator->rewind();
-
-            /** @psalm-suppress ImpureMethodCall */
-            while ($generator->valid()) {
-                /**
-                 * @psalm-suppress ImpureMethodCall
-                 * @psalm-suppress ImpureFunctionCall
-                 * @psalm-suppress PossiblyNullArgument
-                 */
-                if (!$condition($generator->current())) {
-                    /**
-                     * @psalm-suppress ImpureMethodCall
-                     * @var T
-                     */
-                    $value = $generator->current();
-                    yield $value;
-                    /** @psalm-suppress ImpureMethodCall */
-                    $generator->next();
-
-                    break;
-                }
-
-                /** @psalm-suppress ImpureMethodCall */
-                $generator->next();
-            }
-
-            /** @psalm-suppress ImpureMethodCall */
-            while ($generator->valid()) {
-                /**
-                 * @psalm-suppress ImpureMethodCall
-                 * @var T
-                 */
-                $value = $generator->current();
-                yield $value;
-                /** @psalm-suppress ImpureMethodCall */
-                $generator->next();
-            }
-        });
+        return new self(new Lazy\DropWhile($this->values, $condition));
     }
 
     /**
@@ -1147,35 +697,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function takeWhile(callable $condition): self
     {
-        $values = $this->values;
-
-        return new self(
-            static function(RegisterCleanup $register) use ($values, $condition): \Generator {
-                // We intercept the registering of the cleanup function here
-                // because this generator can be stopped when we reach the number
-                // of elements to take so we have to cleanup here. In this case
-                // the parent sequence may not need to cleanup as it could
-                // iterate over the whole generator but this inner one still
-                // needs to free resources correctly
-                $middleware = $register->push();
-                $iterator = $values($middleware);
-
-                while ($iterator->valid()) {
-                    /** @var T */
-                    $value = $iterator->current();
-
-                    if (!$condition($value)) {
-                        $middleware->cleanup();
-                        $register->pop();
-
-                        return;
-                    }
-
-                    yield $value;
-                    $iterator->next();
-                }
-            },
-        );
+        return new self(new Lazy\TakeWhile($this->values, $condition));
     }
 
     #[\Override]
@@ -1202,20 +724,15 @@ final class Lazy implements Implementation
      *
      * @param Implementation<A> $sequence
      *
-     * @return Iterator<A>
+     * @return Lazy\Open<A>
      */
     private static function open(
         Implementation $sequence,
-        RegisterCleanup $registerCleanup,
-    ): Iterator {
+    ): Lazy\Open {
         if ($sequence instanceof self) {
-            return Iterator::lazy($sequence->values, $registerCleanup);
+            return new Lazy\Open(\Closure::fromCallable($sequence->values));
         }
 
-        $iterator = $sequence->iterator();
-        /** @psalm-suppress ImpureMethodCall */
-        $registerCleanup(static fn() => $iterator->cleanup());
-
-        return $iterator;
+        return new Lazy\Open($sequence);
     }
 }
