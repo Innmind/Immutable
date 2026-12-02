@@ -432,6 +432,7 @@ final class Snap implements Implementation
         // Set starts to load a value it memoize $this (thus loading everything
         // in memory). And all new iterations over the Set will reuse the
         // already loaded data.
+        /** @psalm-suppress DeprecatedMethod */
         return Set::lazy(static function() use ($self) {
             yield from $self->iterator();
         })->snap();

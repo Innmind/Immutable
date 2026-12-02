@@ -524,7 +524,10 @@ final class Defer implements Implementation
     {
         $self = $this;
 
-        /** @psalm-suppress ImpureFunctionCall */
+        /**
+         * @psalm-suppress ImpureFunctionCall
+         * @psalm-suppress DeprecatedMethod
+         */
         return Sequence::defer((static function() use ($self, $map) {
             yield $map($self);
         })())->flatMap(static fn($sequence) => $sequence);
@@ -953,6 +956,7 @@ final class Defer implements Implementation
 
         /**
          * @psalm-suppress ImpureFunctionCall
+         * @psalm-suppress DeprecatedMethod
          */
         return Set::lazy(
             static function() use (&$captured): \Generator {

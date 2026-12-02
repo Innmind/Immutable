@@ -65,7 +65,10 @@ final class Defer implements Implementation
     {
         $captured = $this->capture();
 
-        /** @psalm-suppress ImpureFunctionCall */
+        /**
+         * @psalm-suppress ImpureFunctionCall
+         * @psalm-suppress DeprecatedMethod
+         */
         return Sequence::defer((static fn() => yield self::detonate($captured))());
     }
 
