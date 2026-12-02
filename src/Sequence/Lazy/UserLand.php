@@ -23,14 +23,6 @@ final class UserLand implements Source
     #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
-        $iterator = ($this->values)($register);
-        $iterator->rewind();
-
-        while ($iterator->valid()) {
-            /** @var T */
-            $value = $iterator->current();
-            yield $value;
-            $iterator->next();
-        }
+        return ($this->values)($register);
     }
 }
