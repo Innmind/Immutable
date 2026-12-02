@@ -60,6 +60,7 @@ final class Set
      *
      * @template V
      * @psalm-pure
+     * @deprecated
      *
      * @param callable(RegisterCleanup): \Generator<V> $generator
      *

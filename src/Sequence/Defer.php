@@ -953,6 +953,7 @@ final class Defer implements Implementation
 
         /**
          * @psalm-suppress ImpureFunctionCall
+         * @psalm-suppress DeprecatedMethod
          */
         return Set::lazy(
             static function() use (&$captured): \Generator {

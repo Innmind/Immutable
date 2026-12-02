@@ -556,6 +556,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function toSet(): Set
     {
+        /** @psalm-suppress DeprecatedMethod */
         return Set::lazy($this->values);
     }
 

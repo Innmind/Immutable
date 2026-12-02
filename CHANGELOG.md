@@ -10,6 +10,10 @@
 
 - Lazy `Sequence` internal operations are now in dedicated classes to allow PHP to cache the code and improve stack traces
 
+### Deprecated
+
+- `Set::lazy()`
+
 ## 6.6.0 - 2026-11-22
 
 ### Changed

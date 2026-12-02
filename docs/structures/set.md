@@ -24,6 +24,9 @@ $set = Set::lazy(function() {
 ```
 
 !!! warning ""
+    This method is deprecated and will be removed in the next major release.
+
+!!! warning ""
     Since the elements are reloaded each time the immutability responsability is up to you because the source may change or if you generate objects it will generate new objects each time (so if you make strict comparison it will fail).
 
 ### `::mixed()`
