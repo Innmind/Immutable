@@ -35,4 +35,36 @@ final class Map implements Source
             $iterator->next();
         }
     }
+
+    /**
+     * @internal
+     * @template A
+     * @template B
+     * @psalm-pure
+     *
+     * @param Source<A> $values
+     * @param callable(A): B $function
+     *
+     * @return self<A, B>
+     */
+    public static function of(
+        Source $values,
+        callable $function,
+    ): self {
+        if ($values instanceof self) {
+            /** @psalm-suppress ImpurePropertyFetch */
+            $previous = $values->function;
+
+            /**
+             * @psalm-suppress ImpurePropertyFetch
+             * @psalm-suppress MixedArgument
+             */
+            return new self(
+                $values->values,
+                static fn($value) => $function($previous($value)),
+            );
+        }
+
+        return new self($values, $function);
+    }
 }

@@ -305,7 +305,7 @@ final class Lazy implements Implementation
     #[\Override]
     public function map(callable $function): Implementation
     {
-        return new self(new Lazy\Map($this->values, $function));
+        return new self(Lazy\Map::of($this->values, $function));
     }
 
     /**
