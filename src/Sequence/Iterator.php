@@ -6,6 +6,7 @@ namespace Innmind\Immutable\Sequence;
 use Innmind\Immutable\{
     Accumulate,
     RegisterCleanup,
+    Sequence\Lazy\Source,
     Sequence\Iterator\Lazy,
     Sequence\Iterator\Defer,
     Sequence\Iterator\Primitive,
@@ -61,12 +62,12 @@ final class Iterator implements \Iterator
      * @template A
      * @psalm-pure
      *
-     * @param \Closure(RegisterCleanup): \Generator<int<0, max>, A> $generator
+     * @param Source<A> $generator
      *
      * @return self<A>
      */
     public static function lazy(
-        \Closure $generator,
+        Source $generator,
         RegisterCleanup $register,
     ): self {
         return new self(Lazy::of($generator, $register));
