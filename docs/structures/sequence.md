@@ -33,6 +33,9 @@ $sequence = Sequence::defer((function() {
 The method ask a generator that will provide the elements. Once the elements are loaded they are kept in memory so you can run multiple operations on it without loading the file twice.
 
 !!! warning ""
+    This method is deprecated and will be removed in the next major release.
+
+!!! warning ""
     Beware of the case where the source you read the elements is not altered before the first use of the sequence.
 
 ### `::lazy()`

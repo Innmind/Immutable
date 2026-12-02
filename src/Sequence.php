@@ -64,6 +64,7 @@ final class Sequence
      *
      * @template V
      * @psalm-pure
+     * @deprecated
      *
      * @param \Generator<V> $generator
      *
