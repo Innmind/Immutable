@@ -32,10 +32,10 @@ final class DropWhile implements Source
         /** @psalm-suppress ImpureMethodCall */
         while ($generator->valid()) {
             /**
-                * @psalm-suppress ImpureMethodCall
-                * @psalm-suppress ImpureFunctionCall
-                * @psalm-suppress PossiblyNullArgument
-                */
+             * @psalm-suppress ImpureMethodCall
+             * @psalm-suppress ImpureFunctionCall
+             * @psalm-suppress PossiblyNullArgument
+             */
             if (!($this->condition)($generator->current())) {
                 /**
                  * @psalm-suppress ImpureMethodCall
