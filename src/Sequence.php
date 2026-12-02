@@ -93,7 +93,7 @@ final class Sequence
     #[\NoDiscard]
     public static function lazy(callable $generator): self
     {
-        return new self(new Sequence\Lazy($generator));
+        return new self(Sequence\Lazy::userLand($generator));
     }
 
     /**

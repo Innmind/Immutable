@@ -6,9 +6,6 @@ namespace Innmind\Immutable\Sequence;
 use Innmind\Immutable\{
     Map,
     Sequence,
-    Sequence\Union\Left,
-    Sequence\Union\Right,
-    Sequence\Union\Both,
     Set,
     Maybe,
     SideEffect,
@@ -23,16 +20,11 @@ use Innmind\Immutable\{
  */
 final class Lazy implements Implementation
 {
-    /** @var callable(RegisterCleanup): \Generator<int<0, max>, T> */
-    private $values;
-
     /**
-     * @param callable(RegisterCleanup): \Generator<T> $generator
+     * @param Lazy\Source<T> $values
      */
-    public function __construct(callable $generator)
+    private function __construct(private Lazy\Source $values)
     {
-        /** @var \Closure(RegisterCleanup): \Generator<int<0, max>, T> */
-        $this->values = $generator;
     }
 
     /**
@@ -44,6 +36,19 @@ final class Lazy implements Implementation
     public function __invoke($element): Implementation
     {
         return new self(new Lazy\Add($this->values, $element));
+    }
+
+    /**
+     * @psalm-pure
+     * @template A
+     *
+     * @param callable(RegisterCleanup): \Generator<A> $values
+     *
+     * @return self<A>
+     */
+    public static function userLand(callable $values): self
+    {
+        return new self(new Lazy\UserLand($values));
     }
 
     #[\Override]
@@ -73,7 +78,7 @@ final class Lazy implements Implementation
         // the generator to cleanup its ressources, so we pass an empty function
         // that does nothing
         return Iterator::lazy(
-            \Closure::fromCallable($this->values),
+            $this->values,
             RegisterCleanup::noop(),
         );
     }
@@ -262,7 +267,7 @@ final class Lazy implements Implementation
     public function contains($element): bool
     {
         $register = RegisterCleanup::noop();
-        /** @psalm-suppress ImpureFunctionCall */
+        /** @psalm-suppress ImpureMethodCall */
         $iterator = ($this->values)($register);
         /** @psalm-suppress ImpureMethodCall */
         $iterator->rewind();
@@ -284,13 +289,8 @@ final class Lazy implements Implementation
         return false;
     }
 
-    /**
-     * Return the list of indices
-     *
-     * @return Implementation<int<0, max>>
-     */
     #[\Override]
-    public function indices(): Implementation
+    public function indices(): self
     {
         return new self(new Lazy\Indices($this->values));
     }
@@ -487,7 +487,7 @@ final class Lazy implements Implementation
     {
         $continuation = Sink\Continuation::of($carry);
         $register = RegisterCleanup::noop();
-        /** @psalm-suppress ImpureFunctionCall */
+        /** @psalm-suppress ImpureMethodCall */
         $iterator = ($this->values)($register);
         /** @psalm-suppress ImpureMethodCall */
         $iterator->rewind();
@@ -591,34 +591,20 @@ final class Lazy implements Implementation
     #[\Override]
     public function match(callable $wrap, callable $match, callable $empty)
     {
-        /** @psalm-suppress ImpureFunctionCall */
+        /** @psalm-suppress ImpureMethodCall */
         $generator = ($this->values)(RegisterCleanup::noop());
 
         return (new Defer($generator))->match($wrap, $match, $empty);
     }
 
-    /**
-     * @template S
-     *
-     * @param Implementation<S> $sequence
-     *
-     * @return Implementation<array{T, S}>
-     */
     #[\Override]
-    public function zip(Implementation $sequence): Implementation
+    public function zip(Implementation $sequence): self
     {
         return new self(new Lazy\Zip($this->values, self::open($sequence)));
     }
 
-    /**
-     * @template S
-     *
-     * @param Implementation<S> $sequence
-     *
-     * @return Implementation<Left<T>|Right<S>|Both<T, S>>
-     */
     #[\Override]
-    public function union(Implementation $sequence): Implementation
+    public function union(Implementation $sequence): self
     {
         return new self(new Lazy\Union($this->values, self::open($sequence)));
     }
@@ -730,7 +716,7 @@ final class Lazy implements Implementation
         Implementation $sequence,
     ): Lazy\Open {
         if ($sequence instanceof self) {
-            return new Lazy\Open(\Closure::fromCallable($sequence->values));
+            return new Lazy\Open($sequence->values);
         }
 
         return new Lazy\Open($sequence);

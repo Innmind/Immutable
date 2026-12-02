@@ -9,22 +9,21 @@ use Innmind\Immutable\RegisterCleanup;
  * @internal
  * @template T
  * @template S
+ * @implements Source<S>
  */
-final class FlatMap
+final class FlatMap implements Source
 {
     /**
-     * @param callable(RegisterCleanup): \Generator<int<0, max>, T> $values
+     * @param Source<T> $values
      * @param \Closure(T): Open<S> $map
      */
     public function __construct(
-        private $values,
+        private Source $values,
         private \Closure $map,
     ) {
     }
 
-    /**
-     * @return \Generator<S>
-     */
+    #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
         $outer = ($this->values)($register);

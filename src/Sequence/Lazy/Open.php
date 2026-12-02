@@ -16,10 +16,10 @@ use Innmind\Immutable\{
 final class Open
 {
     /**
-     * @param Implementation<T>|(\Closure(RegisterCleanup): \Generator<T>) $values
+     * @param Implementation<T>|Source<T> $values
      */
     public function __construct(
-        private Implementation|\Closure $values,
+        private Implementation|Source $values,
     ) {
     }
 
@@ -37,6 +37,9 @@ final class Open
         }
 
         /** @psalm-suppress MixedArgumentTypeCoercion */
-        return Iterator::lazy($this->values, $register);
+        return Iterator::lazy(
+            $this->values,
+            $register,
+        );
     }
 }

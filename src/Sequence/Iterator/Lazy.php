@@ -3,7 +3,10 @@ declare(strict_types = 1);
 
 namespace Innmind\Immutable\Sequence\Iterator;
 
-use Innmind\Immutable\RegisterCleanup;
+use Innmind\Immutable\{
+    Sequence\Lazy\Source,
+    RegisterCleanup,
+};
 
 /**
  * @internal
@@ -15,7 +18,7 @@ final class Lazy implements \Iterator
     /**
      * @psalm-mutation-free
      *
-     * @param \Generator<int<0, max>, T> $inner
+     * @param \Generator<T> $inner
      */
     private function __construct(
         private \Generator $inner,
@@ -28,15 +31,15 @@ final class Lazy implements \Iterator
      * @template A
      * @psalm-pure
      *
-     * @param \Closure(RegisterCleanup): \Generator<int<0, max>, A> $generator
+     * @param Source<A> $generator
      *
      * @return self<A>
      */
     public static function of(
-        \Closure $generator,
+        Source $generator,
         RegisterCleanup $register,
     ): self {
-        /** @psalm-suppress ImpureFunctionCall */
+        /** @psalm-suppress ImpureMethodCall */
         return new self($generator($register), $register);
     }
 
@@ -55,6 +58,7 @@ final class Lazy implements \Iterator
     #[\Override]
     public function key(): ?int
     {
+        /** @psalm-suppress MixedReturnStatement */
         return $this->inner->key();
     }
 

@@ -18,14 +18,14 @@ class LazyTest extends TestCase
     {
         $this->assertInstanceOf(
             Implementation::class,
-            new Lazy(static fn() => yield),
+            Lazy::userLand(static fn() => yield),
         );
     }
 
     public function testGeneratorNotLoadedAtInstanciation()
     {
         $loaded = false;
-        $sequence = new Lazy(static function() use (&$loaded) {
+        $sequence = Lazy::userLand(static function() use (&$loaded) {
             yield 1;
             $loaded = true;
         });
@@ -35,7 +35,7 @@ class LazyTest extends TestCase
 
     public function testSize()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 1;
         });
@@ -45,7 +45,7 @@ class LazyTest extends TestCase
 
     public function testIterator()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -59,7 +59,7 @@ class LazyTest extends TestCase
 
     public function testGet()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 42;
             yield 3;
@@ -70,7 +70,7 @@ class LazyTest extends TestCase
 
     public function testReturnNothingWhenIndexNotFound()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             if (false) {
                 yield 1;
             }
@@ -88,12 +88,12 @@ class LazyTest extends TestCase
     {
         $aLoaded = false;
         $bLoaded = false;
-        $a = new Lazy(static function() use (&$aLoaded) {
+        $a = Lazy::userLand(static function() use (&$aLoaded) {
             yield 1;
             yield 2;
             $aLoaded = true;
         });
-        $b = new Lazy(static function() use (&$bLoaded) {
+        $b = Lazy::userLand(static function() use (&$bLoaded) {
             yield 2;
             yield 3;
             $bLoaded = true;
@@ -113,7 +113,7 @@ class LazyTest extends TestCase
     public function testDistinct()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 1;
             yield 2;
             yield 1;
@@ -131,7 +131,7 @@ class LazyTest extends TestCase
     public function testDrop()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 1;
             yield 2;
             yield 3;
@@ -149,7 +149,7 @@ class LazyTest extends TestCase
 
     public function testDropEnd()
     {
-        $a = new Lazy(static function() {
+        $a = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -164,11 +164,11 @@ class LazyTest extends TestCase
 
     public function testEquals()
     {
-        $a = new Lazy(static function() {
+        $a = Lazy::userLand(static function() {
             yield 1;
             yield 2;
         });
-        $b = new Lazy(static function() {
+        $b = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -181,7 +181,7 @@ class LazyTest extends TestCase
     public function testFilter()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 1;
             yield 2;
             yield 3;
@@ -199,7 +199,7 @@ class LazyTest extends TestCase
 
     public function testForeach()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -221,7 +221,7 @@ class LazyTest extends TestCase
 
     public function testGroupEmptySequence()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             if (false) {
                 yield 1;
             }
@@ -236,7 +236,7 @@ class LazyTest extends TestCase
 
     public function testGroupBy()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -253,7 +253,7 @@ class LazyTest extends TestCase
 
     public function testReturnNothingWhenTryingToAccessFirstElementOnEmptySequence()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             if (false) {
                 yield 1;
             }
@@ -269,7 +269,7 @@ class LazyTest extends TestCase
 
     public function testReturnNothingWhenTryingToAccessLastElementOnEmptySequence()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             if (false) {
                 yield 1;
             }
@@ -285,7 +285,7 @@ class LazyTest extends TestCase
 
     public function testFirst()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 2;
             yield 3;
             yield 4;
@@ -302,7 +302,7 @@ class LazyTest extends TestCase
 
     public function testLast()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -319,7 +319,7 @@ class LazyTest extends TestCase
 
     public function testLastWhenNull()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -336,7 +336,7 @@ class LazyTest extends TestCase
 
     public function testContains()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -349,7 +349,7 @@ class LazyTest extends TestCase
     public function testIndices()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield '1';
             yield '2';
             $loaded = true;
@@ -365,7 +365,7 @@ class LazyTest extends TestCase
 
     public function testIndicesOnEmptySequence()
     {
-        $a = new Lazy(static function() {
+        $a = Lazy::userLand(static function() {
             if (false) {
                 yield 1;
             }
@@ -380,7 +380,7 @@ class LazyTest extends TestCase
     public function testMap()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 1;
             yield 2;
             yield 3;
@@ -398,7 +398,7 @@ class LazyTest extends TestCase
     public function testPad()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 1;
             yield 2;
             $loaded = true;
@@ -417,7 +417,7 @@ class LazyTest extends TestCase
 
     public function testPartition()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -433,7 +433,7 @@ class LazyTest extends TestCase
     public function testSlice()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 2;
             yield 3;
             yield 4;
@@ -464,7 +464,7 @@ class LazyTest extends TestCase
     public function testTake()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 2;
             yield 3;
             yield 4;
@@ -482,7 +482,7 @@ class LazyTest extends TestCase
     public function testSequenceNotCompletelyLoadedWhenTakingFewerThanItsSize()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 2;
             yield 3;
             yield 4;
@@ -498,7 +498,7 @@ class LazyTest extends TestCase
 
     public function testTakeEnd()
     {
-        $a = new Lazy(static function() {
+        $a = Lazy::userLand(static function() {
             yield 2;
             yield 3;
             yield 4;
@@ -514,12 +514,12 @@ class LazyTest extends TestCase
     {
         $aLoaded = false;
         $bLoaded = false;
-        $a = new Lazy(static function() use (&$aLoaded) {
+        $a = Lazy::userLand(static function() use (&$aLoaded) {
             yield 1;
             yield 2;
             $aLoaded = true;
         });
-        $b = new Lazy(static function() use (&$bLoaded) {
+        $b = Lazy::userLand(static function() use (&$bLoaded) {
             yield 3;
             yield 4;
             $bLoaded = true;
@@ -540,12 +540,12 @@ class LazyTest extends TestCase
     {
         $aLoaded = false;
         $bLoaded = false;
-        $a = new Lazy(static function() use (&$aLoaded) {
+        $a = Lazy::userLand(static function() use (&$aLoaded) {
             yield 1;
             yield 2;
             $aLoaded = true;
         });
-        $b = new Lazy(static function() use (&$bLoaded) {
+        $b = Lazy::userLand(static function() use (&$bLoaded) {
             yield 2;
             yield 3;
             $bLoaded = true;
@@ -565,7 +565,7 @@ class LazyTest extends TestCase
     public function testAdd()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 1;
             $loaded = true;
         });
@@ -580,7 +580,7 @@ class LazyTest extends TestCase
 
     public function testSort()
     {
-        $a = new Lazy(static function() {
+        $a = Lazy::userLand(static function() {
             yield 1;
             yield 4;
             yield 3;
@@ -595,7 +595,7 @@ class LazyTest extends TestCase
 
     public function testReduce()
     {
-        $sequence = new Lazy(static function() {
+        $sequence = Lazy::userLand(static function() {
             yield 1;
             yield 2;
             yield 3;
@@ -608,7 +608,7 @@ class LazyTest extends TestCase
     public function testClear()
     {
         $loaded = false;
-        $a = new Lazy(static function() use (&$loaded) {
+        $a = Lazy::userLand(static function() use (&$loaded) {
             yield 1;
             yield 2;
             $loaded = true;
@@ -643,11 +643,11 @@ class LazyTest extends TestCase
     {
         $aLoaded = false;
         $bLoaded = false;
-        $a = new Lazy(static function() use (&$aLoaded) {
+        $a = Lazy::userLand(static function() use (&$aLoaded) {
             yield 1;
             $aLoaded = true;
         });
-        $b = new Lazy(static function() use (&$bLoaded) {
+        $b = Lazy::userLand(static function() use (&$bLoaded) {
             if (false) {
                 yield 1;
             }
@@ -665,7 +665,7 @@ class LazyTest extends TestCase
     public function testFind()
     {
         $count = 0;
-        $sequence = new Lazy(static function() use (&$count) {
+        $sequence = Lazy::userLand(static function() use (&$count) {
             ++$count;
             yield 1;
             ++$count;
@@ -710,7 +710,7 @@ class LazyTest extends TestCase
     public function testCallCleanupWhenGettingIndexBeforeTheEndOfGenerator()
     {
         $cleanupCalled = false;
-        $sequence = new Lazy(static function($registerCleanup) use (&$cleanupCalled) {
+        $sequence = Lazy::userLand(static function($registerCleanup) use (&$cleanupCalled) {
             $registerCleanup(static function() use (&$cleanupCalled) {
                 $cleanupCalled = true;
             });
@@ -732,7 +732,7 @@ class LazyTest extends TestCase
     public function testCallCleanupWhenElementBeingLookedForIsFoundBeforeTheEndOfGenerator()
     {
         $cleanupCalled = false;
-        $sequence = new Lazy(static function($registerCleanup) use (&$cleanupCalled) {
+        $sequence = Lazy::userLand(static function($registerCleanup) use (&$cleanupCalled) {
             $registerCleanup(static function() use (&$cleanupCalled) {
                 $cleanupCalled = true;
             });
@@ -750,7 +750,7 @@ class LazyTest extends TestCase
     public function testCallCleanupWhenTakingLessElementsThanContainedInTheGenerator()
     {
         $cleanupCalled = false;
-        $sequence = new Lazy(static function($registerCleanup) use (&$cleanupCalled) {
+        $sequence = Lazy::userLand(static function($registerCleanup) use (&$cleanupCalled) {
             $registerCleanup(static function() use (&$cleanupCalled) {
                 $cleanupCalled = true;
             });
@@ -768,7 +768,7 @@ class LazyTest extends TestCase
     public function testCallCleanupWhenFindingElementBeforeTheEndOfGenerator()
     {
         $cleanupCalled = false;
-        $sequence = new Lazy(static function($registerCleanup) use (&$cleanupCalled) {
+        $sequence = Lazy::userLand(static function($registerCleanup) use (&$cleanupCalled) {
             $registerCleanup(static function() use (&$cleanupCalled) {
                 $cleanupCalled = true;
             });

@@ -8,22 +8,21 @@ use Innmind\Immutable\RegisterCleanup;
 /**
  * @internal
  * @template T
+ * @implements Source<T>
  */
-final class Prepend
+final class Prepend implements Source
 {
     /**
-     * @param callable(RegisterCleanup): \Generator<int<0, max>, T> $values
+     * @param Source<T> $values
      * @param Open<T> $previous
      */
     public function __construct(
-        private $values,
+        private Source $values,
         private Open $previous,
     ) {
     }
 
-    /**
-     * @return \Generator<T>
-     */
+    #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
         /** @var \Iterator<int, T> */

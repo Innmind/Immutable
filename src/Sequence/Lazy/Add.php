@@ -8,22 +8,21 @@ use Innmind\Immutable\RegisterCleanup;
 /**
  * @internal
  * @template T
+ * @implements Source<T>
  */
-final class Add
+final class Add implements Source
 {
     /**
-     * @param callable(RegisterCleanup): \Generator<int<0, max>, T> $values
+     * @param Source<T> $values
      * @param T $element
      */
     public function __construct(
-        private $values,
+        private Source $values,
         private mixed $element,
     ) {
     }
 
-    /**
-     * @return \Generator<T>
-     */
+    #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
         $iterator = ($this->values)($register);

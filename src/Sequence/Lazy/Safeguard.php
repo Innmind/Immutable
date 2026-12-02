@@ -9,24 +9,23 @@ use Innmind\Immutable\RegisterCleanup;
  * @internal
  * @template T
  * @template R
+ * @implements Source<T>
  */
-final class Safeguard
+final class Safeguard implements Source
 {
     /**
-     * @param callable(RegisterCleanup): \Generator<int<0, max>, T> $values
+     * @param Source<T> $values
      * @param R $carry
      * @param callable(R, T): R $assert
      */
     public function __construct(
-        private $values,
+        private Source $values,
         private mixed $carry,
         private $assert,
     ) {
     }
 
-    /**
-     * @return \Generator<T>
-     */
+    #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
         $iterator = ($this->values)($register);

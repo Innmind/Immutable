@@ -12,22 +12,21 @@ use Innmind\Immutable\{
  * @internal
  * @template T
  * @template A
+ * @implements Source<T|A>
  */
-final class Aggregate
+final class Aggregate implements Source
 {
     /**
-     * @param callable(RegisterCleanup): \Generator<int<0, max>, T> $values
+     * @param Source<T> $values
      * @param \Closure(T|A, T): Open<A> $map
      */
     public function __construct(
-        private $values,
+        private Source $values,
         private \Closure $map,
     ) {
     }
 
-    /**
-     * @return \Generator<T|A>
-     */
+    #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
         $map = $this->map;

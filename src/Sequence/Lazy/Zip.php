@@ -9,22 +9,21 @@ use Innmind\Immutable\RegisterCleanup;
  * @internal
  * @template T
  * @template S
+ * @implements Source<array{T, S}>
  */
-final class Zip
+final class Zip implements Source
 {
     /**
-     * @param callable(RegisterCleanup): \Generator<int<0, max>, T> $values
+     * @param Source<T> $values
      * @param Open<S> $other
      */
     public function __construct(
-        private $values,
+        private Source $values,
         private Open $other,
     ) {
     }
 
-    /**
-     * @return \Generator<array{T, S}>
-     */
+    #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
         $otherRegister = $register->push();

@@ -14,22 +14,21 @@ use Innmind\Immutable\{
  * @internal
  * @template T
  * @template S
+ * @implements Source<Left<T>|Right<S>|Both<T, S>>
  */
-final class Union
+final class Union implements Source
 {
     /**
-     * @param callable(RegisterCleanup): \Generator<int<0, max>, T> $values
+     * @param Source<T> $values
      * @param Open<S> $other
      */
     public function __construct(
-        private $values,
+        private Source $values,
         private Open $other,
     ) {
     }
 
-    /**
-     * @return \Generator<Left<T>|Right<S>|Both<T, S>>
-     */
+    #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
         $otherRegister = $register->push();

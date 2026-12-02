@@ -8,20 +8,19 @@ use Innmind\Immutable\RegisterCleanup;
 /**
  * @internal
  * @template T
+ * @implements Source<int<0, max>>
  */
-final class Indices
+final class Indices implements Source
 {
     /**
-     * @param callable(RegisterCleanup): \Generator<int<0, max>, T> $values
+     * @param Source<T> $values
      */
     public function __construct(
-        private $values,
+        private Source $values,
     ) {
     }
 
-    /**
-     * @return \Generator<int<0, max>>
-     */
+    #[\Override]
     public function __invoke(RegisterCleanup $register): \Generator
     {
         $index = 0;
