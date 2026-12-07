@@ -31,6 +31,7 @@ final class DropEnd implements Source
         $iterator->rewind();
 
         while ($iterator->valid()) {
+            /** @var T */
             $value = $iterator->current();
             $iterator->next();
 
